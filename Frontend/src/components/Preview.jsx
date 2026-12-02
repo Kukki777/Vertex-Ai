@@ -1,81 +1,8 @@
-
-import { useMemo } from 'react'
+import { useMemo } from "react"
+import { buildPreviewDocument } from "./previewDoc"
 
 function Preview({ tree }) {
-  const srcDoc = useMemo(() => {
-    let html = ""
-    let css = ""
-    let js = ""
-
-    // Files ko recursively search karna
-    const walk = (items = []) => {
-      if (!Array.isArray(items)) {
-        items = items ? [items] : []
-      }
-
-      for (const item of items) {
-        const fileName = item.name?.toLowerCase() || ""
-
-        if (fileName === "index.html") {
-          html = item.content || ""
-        }
-
-        if (fileName.endsWith(".css")) {
-          css += item.content || ""
-        }
-
-        if (fileName.endsWith(".js")) {
-          js += item.content || ""
-        }
-
-        if (item.children?.length) {
-          walk(item.children)
-        }
-      }
-    }
-
-    console.log("PREVIEW TREE:", tree);
-
-    walk(tree)
-    if (!html) {
-      return `<!DOCTYPE html>
-<html>
-  <head>
-    <title>Preview</title>
-  </head>
-  <body style="
-    margin:0;
-    background:#0a0a0c;
-    color:#999;
-    font-family:Arial, sans-serif;
-    display:flex;
-    justify-content:center;
-    align-items:center;
-    height:100vh;
-  ">
-    <div style="text-align:center;">
-      <h3 style="margin:0 0 6px;">No index.html file found</h3>
-      <p style="margin:0; font-size:13px; color:#666;">
-        Please create an index.html file to preview your project.
-      </p>
-    </div>
-  </body>
-</html>`
-    }
-
-    if (css) {
-      html = html.includes("</head>")
-        ? html.replace("</head>", `<style>${css}</style></head>`)
-        : `<style>${css}</style>${html}`
-    }
-    if (js) {
-      html = html.includes("</body>")
-        ? html.replace("</body>", `<script>${js}<\/script></body>`)
-        : `${html}<script>${js}<\/script>`
-    }
-
-    return html
-  }, [tree])
+  const srcDoc = useMemo(() => buildPreviewDocument(tree), [tree])
 
   return (
     <div className="flex h-full w-full flex-col bg-white">

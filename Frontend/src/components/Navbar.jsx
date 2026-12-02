@@ -2,7 +2,8 @@ import React, { useEffect } from "react";
 import { FiMoon, FiSun } from "react-icons/fi";
 import { useSelector, useDispatch } from "react-redux";
 import { selectUserData, setUserData } from "../redux/userSlice";
-import { ChevronDown, LogOut } from "lucide-react";
+import { ChevronDown, LogOut, Zap } from "lucide-react";
+import { Link } from "react-router-dom";
 import { logout } from "../features/logout";
 
 function Navbar() {
@@ -64,6 +65,16 @@ function Navbar() {
       <div className="flex-1" />
 
       <div className="flex items-center gap-2 shrink-0">
+
+        {/* Credits */}
+        <Link
+          to="/plans"
+          title="Buy more credits"
+          className="flex items-center gap-1.5 rounded-lg border border-slate-200 px-2.5 py-1.5 text-[12px] font-medium text-slate-600 transition-colors hover:bg-slate-100 dark:border-white/[0.08] dark:text-slate-300 dark:hover:bg-white/[0.06]"
+        >
+          <Zap size={13} className="text-amber-400" fill="currentColor" />
+          {userData?.data?.credits ?? 0} credits
+        </Link>
 
         {/* Theme Button */}
         <button

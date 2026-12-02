@@ -9,13 +9,18 @@ const userSlice = createSlice({
         setUserData: (state, action) => {
             state.userData = action.payload;
         },
+        setCredits: (state, action) => {
+            if (state.userData?.data) {
+                state.userData.data.credits = action.payload;
+            }
+        },
         clearUserData: (state) => {
             state.userData = null;
         },
     },
 });
 
-export const { setUserData, clearUserData } = userSlice.actions;
+export const { setUserData, setCredits, clearUserData } = userSlice.actions;
 
 export default userSlice.reducer;
 

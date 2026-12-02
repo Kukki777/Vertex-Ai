@@ -23,6 +23,15 @@ const userSchema = new mongoose.Schema({
         type: String,
         default:"",
     },
+    credits: {
+        type: Number,
+        default: Number(process.env.DEFAULT_CREDITS || 200),
+        min: 0,
+    },
+    plan: {
+        type: String,
+        default: "free",
+    },
     password: {
         type: String,
     },

@@ -30,6 +30,8 @@ app.use(morgan("dev"));
 const authService = process.env.AUTH_SERVICE;
 const projectService = process.env.PROJECT_SERVICE;
 const FileService = process.env.FILE_SERVICE;
+const aiService = process.env.AI_SERVICE || "http://localhost:3004";
+const paymentService = process.env.PAYMENT_SERVICE || "http://localhost:3007";
 app.get("/api/me",protect,getcurrentUser)
 app.get("/health", (_req, res) => res.status(200).json({ status: "ok" }));
 
@@ -45,6 +47,8 @@ if(!FileService){
 app.use("/api/auth", proxy(authService));
 app.use("/api/project",protect, proxyWithHeader(projectService));
 app.use("/api/file",protect, proxyWithHeader(FileService));
+app.use("/api/ai",protect, proxyWithHeader(aiService));
+app.use("/api/payment",protect, proxyWithHeader(paymentService));
 
 app.get("/", (req, res) => {
     res.send("Hello from gateway");

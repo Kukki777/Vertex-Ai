@@ -228,14 +228,21 @@ function ProjectPage() {
         </div>
 
         <div
-          className={`${mobilePanelOpen == "chat" ? "flex" : "hidden"} w-fu;; md:flex md:w-auto`}
+          className={`${mobilePanelOpen === "chat" ? "flex" : "hidden"} min-h-0 w-full shrink-0 md:flex md:w-auto`}
         >
           <AnimatePresence initial={false}>
-            {showAiChat && <AiChat projectId={id} />}
+            {showAiChat && (
+              <AiChat
+                projectId={id}
+                tree={tree}
+                reloadTree={loadTree}
+                onClose={() => setShowAiChat(false)}
+              />
+            )}
           </AnimatePresence>
         </div>
       </div>
-      <div className="flex items-center justify-around border-t border-white/[0.06] py-2 bg-[#ofof12] md:hidden ">
+      <div className="flex items-center justify-around border-t border-white/[0.06] bg-[#111113] py-2 md:hidden">
         <button
           onClick={() => {
             setMobilePanelOpen("explorer");

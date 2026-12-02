@@ -4,6 +4,9 @@ import cookieParser from "cookie-parser";
 import authRouter from "./services/auth/routes/auth.route.js";
 import projectRouter from "./services/project/routes/project.route.js";
 import fileRouter from "./services/file/routes/file.route.js";
+import aiRouter from "./services/ai/routes/ai.route.js";
+import paymentRouter from "./services/payment/routes/payment.route.js";
+import creditsRouter from "./services/credits/routes/credits.route.js";
 import { protect } from "./gateway/middleware/protect.js";
 import { getcurrentUser } from "./gateway/contollers/user.controller.js";
 import connectAuthDB from "./services/auth/config/db.js";
@@ -32,7 +35,7 @@ const attachUserId = (req, _res, next) => {
 
 app.get("/api/health", (_req, res) => res.status(200).json({ status: "ok" }));
 app.use("/api/auth", withDatabase(connectAuthDB), authRouter);
-app.get("/api/me", protect, getcurrentUser);
+app.get("/api/me", protect, withDatabase(connectAuthDB), getcurrentUser);
 app.use(
   "/api/project",
   protect,
@@ -47,6 +50,24 @@ app.use(
   withDatabase(connectFileDB),
   fileRouter,
 );
+app.use(
+  "/api/ai",
+  protect,
+  attachUserId,
+  withDatabase(connectProjectDB),
+  withDatabase(connectFileDB),
+  withDatabase(connectAuthDB),
+  aiRouter,
+);
+app.use(
+  "/api/payment",
+  protect,
+  attachUserId,
+  withDatabase(connectAuthDB),
+  paymentRouter,
+);
+// Internal service-to-service credit APIs (guarded by INTERNAL_API_KEY).
+app.use("/api/credits", withDatabase(connectAuthDB), creditsRouter);
 
 app.use((error, _req, res, _next) => {
   console.error("API request failed:", error);

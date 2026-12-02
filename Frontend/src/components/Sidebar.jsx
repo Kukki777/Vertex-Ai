@@ -1,8 +1,11 @@
 import React from "react";
 import { motion } from "motion/react";
 import { Folder, Star, Zap } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 function Sidebar({ activeSession, setActiveSession }) {
+  const navigate = useNavigate();
+
   return (
     <div className="flex h-full w-64 shrink-0 flex-col border-r border-slate-200/70 bg-white/60 px-3 py-5 font-sans backdrop-blur-xl transition-colors duration-300 dark:border-white/[0.06] dark:bg-white/[0.02]">
 
@@ -68,6 +71,7 @@ function Sidebar({ activeSession, setActiveSession }) {
       <motion.button
         whileTap={{ scale: 0.97 }}
         whileHover={{scale:1.02}}
+        onClick={() => navigate("/plans")}
         className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-slate-900 py-2 text-[12.5px] font-semibold text-white shadow-sm transition-opacity duration-150 hover:opacity-90 dark:bg-white dark:text-slate-900"
         >
         <Zap size={13}

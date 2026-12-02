@@ -29,6 +29,12 @@ export const login = async (req, res) => {
             });
         }
 
+        // Existing accounts created before credits existed start with the default balance.
+        if (typeof user.credits !== "number") {
+            user.credits = Number(process.env.DEFAULT_CREDITS || 200);
+            await user.save();
+        }
+
         // 4. Generate unique session ID
         const sessionId = crypto.randomUUID();
 
@@ -39,7 +45,9 @@ export const login = async (req, res) => {
                 name: user.name,
                 _id: user._id,
                 email: user.email,
-                avatar: user.avatar
+                avatar: user.avatar,
+                credits: user.credits ?? 0,
+                plan: user.plan || "free"
             }),
             {
                 ex: SESSION_EXPIRY
@@ -57,7 +65,8 @@ export const login = async (req, res) => {
 
         return res.status(200).json({
             success: true,
-            user: user
+            user: user,
+            data: user
         });
 
     } catch (error) {
