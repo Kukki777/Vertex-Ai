@@ -117,10 +117,10 @@ export const chat = async (req, res) => {
             });
         }
 
-        if (!process.env.OPENROUTER_API_KEY) {
+        if (!process.env.GROQ_API_KEY && !process.env.OPENROUTER_API_KEY) {
             return res.status(503).json({
                 success: false,
-                message: "The AI service is not configured. Add OPENROUTER_API_KEY to enable it.",
+                message: "The AI service is not configured. Add GROQ_API_KEY or OPENROUTER_API_KEY to enable it.",
             });
         }
 
