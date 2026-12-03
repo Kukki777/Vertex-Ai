@@ -7,8 +7,12 @@ import { compactForModel } from "./compact.js";
 
 const DEFAULT_GROQ_MODEL = "openai/gpt-oss-120b";
 const DEFAULT_OPENROUTER_MODEL = "nvidia/nemotron-3.5-lightning:free";
-const DEFAULT_FALLBACKS = `${DEFAULT_OPENROUTER_MODEL},openrouter/free`;
+const DEFAULT_FALLBACKS =
+    `${DEFAULT_OPENROUTER_MODEL},openrouter/free,openrouter:deepseek/deepseek-chat-v3.1`;
 const MAX_TOKENS = Number(process.env.AI_MAX_TOKENS) || 16384;
+// OpenRouter pre-checks max_tokens against the account balance, so a small
+// balance rejects large reservations instead of just truncating the reply.
+const OPENROUTER_MAX_TOKENS = Number(process.env.AI_OPENROUTER_MAX_TOKENS) || 8000;
 const MAX_ATTEMPTS = 4;
 
 const groqAvailable = () => Boolean(process.env.GROQ_API_KEY);
@@ -53,7 +57,7 @@ const modelChain = () => {
     });
 };
 
-const createModel = (provider, id) => {
+export const createModel = (provider, id) => {
     if (provider === "groq") {
         return new ChatOpenAI({
             model: id,
@@ -75,7 +79,7 @@ const createModel = (provider, id) => {
         apiKey: process.env.OPENROUTER_API_KEY,
         model: id,
         temperature: 0.2,
-        maxTokens: MAX_TOKENS,
+        maxTokens: OPENROUTER_MAX_TOKENS,
         ...(process.env.OPENROUTER_BASE_URL
             ? { baseURL: process.env.OPENROUTER_BASE_URL }
             : {}),
@@ -88,6 +92,11 @@ const isRateLimit = (error) =>
     /rate limit|\b429\b|\b413\b|too many requests|request too large|tokens per minute/i.test(
         String(error?.message || "")
     );
+
+// OpenRouter's free models cap at 50 requests a day. Retrying that is pointless:
+// the budget only refills at midnight, so move to the next model immediately.
+const isDailyQuota = (error) =>
+    /per-day|per day|daily|free-models-per-day/i.test(String(error?.message || ""));
 
 const retryDelayMs = (error) => {
     const message = String(error?.message || "");
@@ -185,7 +194,7 @@ const streamCompletion = async ({ models, messages, tools, emit, signal }) => {
                 lastError = error;
                 if (emitted || signal?.aborted) throw error;
 
-                const canRetry = isRateLimit(error) && attempt < MAX_ATTEMPTS - 1;
+                const canRetry = isRateLimit(error) && !isDailyQuota(error) && attempt < MAX_ATTEMPTS - 1;
                 if (!canRetry) break;
 
                 // The free tier refills its budget continuously, so wait longer
