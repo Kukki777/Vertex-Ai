@@ -34,7 +34,16 @@ const chatMessageSchema = new mongoose.Schema(
 
 chatMessageSchema.index({ project: 1, createdAt: 1 });
 
-const { connection } = getMongoConnection("AI_MONGODB_URI");
+// Prefer a dedicated AI database, but fall back to the shared auth/project
+// database (or a single MONGODB_URI) so the service can boot on hosts where
+// only one Mongo connection is configured. AI_MONGODB_URI is still the
+// recommended setting for production isolation.
+const mongoKey = process.env.AI_MONGODB_URI
+    ? "AI_MONGODB_URI"
+    : process.env.MONGODB_URI
+      ? "MONGODB_URI"
+      : "AUTH_MONGODB_URI";
+const { connection } = getMongoConnection(mongoKey);
 const ChatMessage =
     connection.models.ChatMessage || connection.model("ChatMessage", chatMessageSchema);
 
